@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Konfirmasi Pembayaran - 5th Anniversary HAI Jogja Chapter</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Default HP / Portrait: Memuat bg-mobile.jpg (1080x1920) */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background-image: linear-gradient(rgba(12, 12, 12, 0.35), rgba(12, 12, 12, 0.70)), url('bg-mobile.jpg');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+    /* PC / Laptop / Landscape: Otomatis beralih ke bg-desktop.jpg (1920x1080) */
+    @media (min-width: 768px) and (orientation: landscape) {
+      body::before {
+        background-image: linear-gradient(rgba(12, 12, 12, 0.35), rgba(12, 12, 12, 0.70)), url('bg-desktop.jpg');
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(211, 47, 47, 0.94), rgba(183, 28, 28, 0.94));
+      backdrop-filter: blur(6px);
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .header h2 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
+    .header p { margin: 5px 0 0; font-size: 12px; opacity: 0.95; }
+
+    .card {
+      background: rgba(24, 24, 24, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      color: #eee;
+      margin-bottom: 6px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #bbb;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    /* Input Invoice dengan Awalan INV-J0G/ dan Akhiran /2027 Paten */
+    .invoice-group {
+      display: flex;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+    .inv-affix {
+      background: rgba(42, 42, 42, 0.95);
+      color: #ffb74d;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      font-size: 15px;
+      padding: 12px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      user-select: none;
+    }
+    .inv-prefix { border-right: none; border-radius: 8px 0 0 8px; }
+    .inv-suffix { border-left: none; border-radius: 0 8px 8px 0; }
+    .invoice-group input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: none;
+      border-right: none;
+      background: rgba(15, 15, 15, 0.92);
+      color: #ffffff;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    .invoice-group input::placeholder {
+      color: #666;
+      font-size: 14px;
+      font-weight: normal;
+      letter-spacing: 0;
+    }
+
+    .file-box {
+      border: 2px dashed rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      background: rgba(16, 16, 16, 0.75);
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .file-box input[type="file"] {
+      width: 100%;
+      color: #ddd;
+      font-size: 13px;
+    }
+    #preview-wrap {
+      display: none;
+      margin-top: 12px;
+    }
+    #preview-img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #d32f2f;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(211, 47, 47, 0.4);
+    }
+    .btn-submit:active { background: #b71c1c; }
+    .btn-submit:disabled {
+      background: #555;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .alert-error {
+      display: none;
+      background: rgba(183, 28, 28, 0.95);
+      border: 1px solid #f44336;
+      color: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 14px;
+      line-height: 1.4;
+    }
+
+    /* Kotak Konfirmasi Sukses setelah Upload */
+    #success-box {
+      display: none;
+      background: rgba(27, 94, 32, 0.95);
+      backdrop-filter: blur(8px);
+      border: 2px solid #4caf50;
+      border-radius: 12px;
+      padding: 24px 18px;
+      text-align: center;
+      line-height: 1.6;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    }
+    #success-box h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      color: #a5d6a7;
+    }
+    #success-box p {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: #ffffff;
+    }
+    .tagline-box {
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      padding-top: 14px;
+      font-weight: bold;
+      font-size: 15px;
+      color: #ffd54f;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h2>KONFIRMASI PEMBAYARAN</h2>
+      <p>5th Anniversary Honda ADV Indonesia Jogja Chapter</p>
+    </div>
+
+    <div class="card" id="form-card">
+      <label for="kode-angka">Nomor Invoice Booking</label>
+      <div class="hint">Masukkan <b>angka tengahnya saja</b> sesuai yang tertera pada email tagihan (contoh: <b>5001</b>).</div>
+      
+      <div class="invoice-group">
+        <span class="inv-affix inv-prefix">INV-J0G/</span>
+        <input type="tel" id="kode-angka" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="5001">
+        <span class="inv-affix inv-suffix">/2027</span>
+      </div>
+
+      <label for="bukti-file">Screenshot Bukti Pembayaran QRIS</label>
+      <div class="hint">Pastikan nominal transfer dan status transaksi berhasil terlihat jelas.</div>
+      
+      <div class="file-box">
+        <input type="file" id="bukti-file" accept="image/*" onchange="previewGambar(event)">
+        <div id="preview-wrap">
+          <img id="preview-img" src="" alt="Preview Bukti">
+        </div>
+      </div>
+
+      <button class="btn-submit" id="btn-kirim" onclick="kirimBukti()">KIRIM BUKTI PEMBAYARAN</button>
+      <div class="alert-error" id="error-box"></div>
+    </div>
+
+    <!-- Kotak Konfirmasi Sukses -->
+    <div id="success-box">
+      <h3>✅ Bukti Berhasil Diunggah!</h3>
+      <p>Terimakasih atas antusiasmenya! e-Ticket akan dikirim ke email pendaftar setelah pembayaran berhasil diverifikasi.</p>
+      <div class="tagline-box">
+        Sampai Jumpa di Yogyakarta!<br>
+        Solid, Respect, Istimewa!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TEMPEL WEB APP URL GOOGLE APPS SCRIPT KAMU DI SINI:
+    const API_URL = "https://script.google.com/macros/s/AKfycbyq_3zXVZ5lJ9iAvBFZKzgdcX9GroBPKY949LT-NHmkO-yuKaO1RVbiKElSCxNUiZIy/exec";
+    // =========================================================================
+
+    let compressedBase64 = "";
+
+    function previewGambar(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 1000;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('preview-img').src = dataUrl;
+          document.getElementById('preview-wrap').style.display = 'block';
+          compressedBase64 = dataUrl.split(',')[1];
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function kirimBukti() {
+      const angka = document.getElementById('kode-angka').value.replace(/\D/g, '').trim();
+      const errBox = document.getElementById('error-box');
+      const btn = document.getElementById('btn-kirim');
+
+      errBox.style.display = 'none';
+
+      if (!angka) {
+        errBox.innerText = "Harap masukkan angka nomor invoice (contoh: 5001).";
+        errBox.style.display = 'block';
+        return;
+      }
+      if (!compressedBase64) {
+        errBox.innerText = "Harap pilih gambar screenshot bukti pembayaran terlebih dahulu.";
+        errBox.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "⏳ Mengunggah bukti pembayaran...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "upload_bukti",
+            kodeAngka: angka,
+            mimeType: "image/jpeg",
+            fileBase64: compressedBase64
+          })
+        });
+        const data = await res.json();
+
+        if (data.status === "OK") {
+          document.getElementById('form-card').style.display = 'none';
+          document.getElementById('success-box').style.display = 'block';
+        } else {
+          errBox.innerText = data.pesan || "Terjadi kesalahan saat memproses data.";
+          errBox.style.display = 'block';
+          btn.disabled = false;
+          btn.innerText = "KIRIM BUKTI PEMBAYARAN";
+        }
+      } catch (err) {
+        errBox.innerText = "Gagal terhubung ke server. Periksa koneksi internet Anda dan coba lagi.";
+        errBox.style.display = 'block';
+        btn.disabled = false;
+        btn.innerText = "KIRIM BUKTI PEMBAYARAN";
+      }
+    }
+  </script>
+</body>
+</html>
